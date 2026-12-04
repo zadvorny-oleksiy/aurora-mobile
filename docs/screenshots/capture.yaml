@@ -5,8 +5,9 @@ appId: host.exp.Exponent
 env:
   APP_URL: exp://127.0.0.1:8083
   LAUNCH_FLAGS: __expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
-  EMAIL: mobile-demo@aurora.test
-  PASSWORD: mobile-demo-pass
+  # Values passed with `maestro test -e NAME=value` win over these defaults.
+  EMAIL: ${EMAIL || 'mobile-demo@aurora.test'}
+  PASSWORD: ${PASSWORD || 'mobile-demo-pass'}
   PHONE: '+380441234567'
   OUT: docs/screenshots
 ---
