@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { useCreateBooking, useSalon, useServices, useStaff } from '@/api/queries';
+import { useAuth, userFullName } from '@/auth/auth-provider';
 import { BookingSummary } from '@/components/booking-summary';
 import { FormField } from '@/components/form-field';
 import { ErrorState } from '@/components/state-views';
@@ -32,10 +33,12 @@ export default function DetailsScreen() {
   const staff = useStaff(serviceId).data;
   const staffName =
     staffId === 'any' ? 'Any specialist' : (staff?.find((m) => m.id === staffId)?.name ?? '…');
-  const booking = useCreateBooking(null);
+  const booking = useCreateBooking();
+  const { session } = useAuth();
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  // Signed in: start from the account's name and email (both can still be changed).
+  const [name, setName] = useState(() => userFullName(session));
+  const [email, setEmail] = useState(() => session?.user.email ?? '');
   const [phone, setPhone] = useState('');
 
   const error = booking.error instanceof ApiError ? booking.error : null;
@@ -117,7 +120,9 @@ export default function DetailsScreen() {
           errors={fields.customerPhone}
         />
         <ThemedText type="small" themeColor="textSecondary">
-          The confirmation and a link to change or cancel the booking are sent to this email.
+          {session
+            ? 'The booking will appear in My bookings. The confirmation is also sent to this email.'
+            : 'The confirmation and a link to change or cancel the booking are sent to this email. Sign in to also see your bookings in the app.'}
         </ThemedText>
       </View>
 

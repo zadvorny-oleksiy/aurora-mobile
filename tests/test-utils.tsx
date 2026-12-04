@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderRouter } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 
+import { AuthProvider } from '@/auth/auth-provider';
+
 type Routes = Parameters<typeof renderRouter>[0];
 
 /** Renders routes the way the app does: inside a fresh QueryClient, with no retries. */
@@ -10,7 +12,9 @@ export function renderApp(routes: Routes, initialUrl = '/') {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <AuthProvider>{children}</AuthProvider>
+    </QueryClientProvider>
   );
   return renderRouter(routes, { initialUrl, wrapper });
 }
