@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# local-only planning and notes
+project-2-mobile-spec.md
+NOTES-UA.md
