@@ -121,6 +121,57 @@ describe('My bookings', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/cancel'))).toBe(true);
   });
 
+  it('moves a booking to a new time after confirming', async () => {
+    fakeAuth.setSession(signedInAs());
+    const newStart = '2030-01-08T08:00:00.000Z';
+    const moved = booking({
+      startsAt: newStart,
+      endsAt: '2030-01-08T09:00:00.000Z',
+      rescheduleCount: 1,
+    });
+    const calls = mockApi({
+      'GET /salon': () => ({ body: salon }),
+      'GET /me/bookings': () => ({ body: { bookings: [upcoming] } }),
+      [`GET /me/bookings/${upcoming.id}`]: () => ({ body: { booking: upcoming } }),
+      [`GET /me/bookings/${upcoming.id}/availability`]: () => ({
+        body: {
+          date: '2030-01-08',
+          timeZone: 'Europe/Kyiv',
+          slots: [
+            { start: newStart, end: '2030-01-08T09:00:00.000Z', staffIds: [upcoming.staffId] },
+          ],
+        },
+      }),
+      [`POST /me/bookings/${upcoming.id}/reschedule`]: () => ({ body: { booking: moved } }),
+    });
+    const alert = jest.spyOn(Alert, 'alert');
+    await renderApp(routes, '/bookings');
+
+    await fireEvent.press(await screen.findByTestId(`booking-${upcoming.id}`));
+    await fireEvent.press(await screen.findByTestId('reschedule'));
+    await fireEvent.press(await screen.findByTestId(`time-${newStart}`));
+
+    expect(alert).toHaveBeenCalledWith(
+      'Move your booking?',
+      'New time: Tuesday 8 January at 10:00.',
+      expect.any(Array),
+    );
+    const buttons = alert.mock.calls[0][2]!;
+    await act(async () => buttons.find((b) => b.style !== 'cancel')!.onPress!());
+
+    const post = calls.find((c) => c.method === 'POST');
+    expect(post).toEqual(
+      expect.objectContaining({
+        path: `/me/bookings/${upcoming.id}/reschedule`,
+        body: { startsAt: newStart },
+      }),
+    );
+    // Back on the booking, which shows the new time.
+    expect(await screen.findByTestId('booking-screen')).toBeOnTheScreen();
+    expect(await screen.findByText('Tuesday 8 January')).toBeOnTheScreen();
+    expect(screen.getByText('10:00')).toBeOnTheScreen();
+  });
+
   it('drops the bookings from memory on sign-out', async () => {
     fakeAuth.setSession(signedInAs());
     mockApi({

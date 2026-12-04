@@ -1,0 +1,126 @@
+# Book an appointment → see it in My bookings → cancel it.
+# Runs in Expo Go against the app served by `npm start` and an Aurora API with a test account.
+# See README "End-to-end test (Maestro)" for the setup and the variables.
+appId: host.exp.Exponent
+env:
+  APP_URL: exp://127.0.0.1:8083
+  EMAIL: mobile-demo@aurora.test
+  PASSWORD: mobile-demo-pass
+  PHONE: '+380441234567'
+---
+- launchApp
+- openLink: ${APP_URL}
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- tapOn: Profile
+- extendedWaitUntil:
+    visible:
+      id: profile-screen
+    timeout: 10000
+
+# Sign in (skipped when the account is already signed in).
+- runFlow:
+    when:
+      visible:
+        id: sign-in-email
+    commands:
+      - tapOn:
+          id: sign-in-email
+      - inputText: ${EMAIL}
+      - tapOn:
+          id: sign-in-password
+      - inputText: ${PASSWORD}
+      - tapOn:
+          id: sign-in
+- extendedWaitUntil:
+    visible:
+      id: account-email
+    timeout: 15000
+
+# Book: Brow shaping → any specialist → the first free time.
+- tapOn: Home
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: service-00000000-0000-4000-8000-000000000106
+    direction: DOWN
+- tapOn:
+    id: service-00000000-0000-4000-8000-000000000106
+- tapOn:
+    id: staff-any
+- extendedWaitUntil:
+    visible:
+      id: time-screen
+    timeout: 15000
+# A day can be fully booked: move to the next day until one has free times.
+- repeat:
+    times: 10
+    while:
+      notVisible:
+        id: time-20.*
+    commands:
+      - tapOn: Next day
+- tapOn:
+    id: time-20.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: details-screen
+    timeout: 10000
+# Name and email come from the account; only the phone is typed.
+- tapOn:
+    id: field-phone
+- inputText: ${PHONE}
+# The form keeps taps while the keyboard is open, so no need to close it first.
+- scrollUntilVisible:
+    element:
+      id: confirm-booking
+    direction: DOWN
+- tapOn:
+    id: confirm-booking
+- extendedWaitUntil:
+    visible:
+      id: confirmed-screen
+    timeout: 15000
+- tapOn:
+    id: done
+
+# The booking is in My bookings, among the upcoming ones.
+- tapOn: My bookings
+- extendedWaitUntil:
+    visible: Upcoming
+    timeout: 15000
+- tapOn:
+    id: booking-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: booking-screen
+    timeout: 10000
+- assertVisible: 'Service: Brow shaping'
+
+# Cancel it, confirming in the system dialog.
+- scrollUntilVisible:
+    element:
+      id: cancel-booking
+    direction: DOWN
+- tapOn:
+    id: cancel-booking
+- extendedWaitUntil:
+    visible: Cancel this booking?
+    timeout: 5000
+- tapOn:
+    text: Cancel booking
+    index: 1
+- extendedWaitUntil:
+    visible:
+      id: booking-status
+      text: Cancelled
+    timeout: 15000
+- assertNotVisible:
+    id: cancel-booking

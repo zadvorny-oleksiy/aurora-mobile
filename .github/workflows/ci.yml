@@ -30,3 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx expo-doctor
+      # Fails on high or critical advisories. Moderate ones are in Expo's dev tooling and are not shipped.
+      - run: npm audit --audit-level=high
+      # The Maestro flow (.maestro/) needs a simulator, the Aurora API and a test account, so it runs
+      # locally with `npm run test:e2e`, not here.

@@ -8,7 +8,10 @@ export type FakeSession = {
   user: { id: string; email: string; user_metadata: Record<string, unknown> };
 };
 
+type AuthError = { code: string; message: string };
+
 let current: FakeSession | null = null;
+let nextError: AuthError | null = null;
 const listeners = new Set<Listener>();
 
 export const fakeAuth = {
@@ -17,7 +20,21 @@ export const fakeAuth = {
     listeners.forEach((l) => l(session ? 'SIGNED_IN' : 'SIGNED_OUT', session));
   },
   session: () => current,
+  /** The next sign-in or sign-up fails with this Supabase error. */
+  failNext(code: string, message = code) {
+    nextError = { code, message };
+  },
+  reset() {
+    nextError = null;
+    this.setSession(null);
+  },
 };
+
+function takeError() {
+  const error = nextError;
+  nextError = null;
+  return error;
+}
 
 export const supabase = {
   auth: {
@@ -27,13 +44,18 @@ export const supabase = {
       return { data: { subscription: { unsubscribe: () => listeners.delete(listener) } } };
     },
     signInWithPassword: async ({ email }: { email: string; password: string }) => {
+      const error = takeError();
+      if (error) return { error };
       fakeAuth.setSession({
         access_token: 'test-token',
         user: { id: 'user-1', email, user_metadata: { full_name: 'Ann Smith' } },
       });
       return { error: null };
     },
-    signUp: async () => ({ data: { session: null }, error: null }),
+    signUp: jest.fn(async () => {
+      const error = takeError();
+      return error ? { data: { session: null }, error } : { data: { session: null }, error: null };
+    }),
     signOut: async () => {
       fakeAuth.setSession(null);
       return { error: null };

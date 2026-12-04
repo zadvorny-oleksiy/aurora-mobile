@@ -58,7 +58,8 @@
     "test": "jest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "test:e2e": "maestro test .maestro"
   },
   "private": true,
   "jest": {
@@ -68,6 +69,7 @@
     ],
     "setupFiles": [
       "<rootDir>/tests/setup-env.ts"
-    ]
+    ],
+    "clearMocks": true
   }
 }
