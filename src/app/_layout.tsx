@@ -1,7 +1,10 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, ThemeProvider, type Theme } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { useState } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { createQueryClient } from '@/api/query-client';
 import { Colors } from '@/constants/theme';
 
 function navigationTheme(scheme: 'light' | 'dark'): Theme {
@@ -22,23 +25,26 @@ function navigationTheme(scheme: 'light' | 'dark'): Theme {
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const colors = Colors[scheme];
+  const [queryClient] = useState(createQueryClient);
 
   return (
-    <ThemeProvider value={navigationTheme(scheme)}>
-      <NativeTabs tintColor={colors.accent}>
-        <NativeTabs.Trigger name="(home)">
-          <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="sparkles" md="spa" />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="bookings">
-          <NativeTabs.Trigger.Label>My bookings</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="profile">
-          <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider value={navigationTheme(scheme)}>
+        <NativeTabs tintColor={colors.accent}>
+          <NativeTabs.Trigger name="(home)">
+            <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon sf="sparkles" md="spa" />
+          </NativeTabs.Trigger>
+          <NativeTabs.Trigger name="bookings">
+            <NativeTabs.Trigger.Label>My bookings</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+          </NativeTabs.Trigger>
+          <NativeTabs.Trigger name="profile">
+            <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
+          </NativeTabs.Trigger>
+        </NativeTabs>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
