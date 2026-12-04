@@ -4,6 +4,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { supabase } from '@/auth/supabase';
 import { getEnv } from '@/lib/env';
+import { registerIfAllowed, unregisterPush } from '@/notifications/push';
 
 export type SignUpResult = { needsConfirmation: boolean };
 
@@ -50,9 +51,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setIsLoading(false);
+      if (data.session) void registerIfAllowed();
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
+      if (event === 'SIGNED_IN') void registerIfAllowed();
       // Never show one account's bookings to another.
       if (!next) queryClient.removeQueries({ queryKey: ['me'] });
     });
@@ -84,6 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { needsConfirmation: data.session === null };
     },
     async signOut() {
+      // While the session is still valid: this phone stops getting the account's notifications.
+      await unregisterPush();
       await supabase.auth.signOut();
       queryClient.removeQueries({ queryKey: ['me'] });
     },

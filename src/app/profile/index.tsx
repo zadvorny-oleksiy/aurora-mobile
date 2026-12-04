@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useAuth, userFullName } from '@/auth/auth-provider';
 import { DemoNotice } from '@/components/demo-notice';
 import { FormField } from '@/components/form-field';
+import { NotificationsSetting } from '@/components/notifications-setting';
 import { LoadingState } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -55,6 +56,7 @@ function Account() {
           {session?.user.email}
         </ThemedText>
       </ThemedView>
+      <NotificationsSetting />
       <Button
         testID="sign-out"
         variant="secondary"

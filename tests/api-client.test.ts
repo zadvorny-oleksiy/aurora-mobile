@@ -94,3 +94,16 @@ describe('shouldRetry', () => {
     expect(shouldRetry(0, new ApiError('x', 'slot_unavailable', 409))).toBe(false);
   });
 });
+
+describe('notificationPath', () => {
+  // Imported here so the native notifications module is only loaded by this test.
+  const { notificationPath } = jest.requireActual('@/notifications/push');
+
+  it('opens only booking screens inside the app', () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    expect(notificationPath({ url: `/bookings/${id}` })).toBe(`/bookings/${id}`);
+    expect(notificationPath({ url: 'https://evil.example' })).toBeNull();
+    expect(notificationPath({ url: '/profile' })).toBeNull();
+    expect(notificationPath(null)).toBeNull();
+  });
+});
