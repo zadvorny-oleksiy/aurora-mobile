@@ -7,6 +7,10 @@ time, then manage their bookings and get reminders on their phone. It is the mob
 [Aurora Booking](https://github.com/zadvorny-oleksiy/aurora-booking) and shares its backend: a booking made in the app
 shows up in the salon's admin panel, and the same account works on the website.
 
+**Try it on Android:** [download the APK](https://github.com/zadvorny-oleksiy/aurora-mobile/releases/latest/download/aurora-studio.apk)
+(open it on the phone and allow installs from the browser once). It uses the live API, so the same account also works on
+the [website](https://aurora-booking-liart.vercel.app).
+
 **Demo video (1 min, iPhone simulator):** [docs/demo.mp4](docs/demo.mp4): sign in, book the first free time, find it in
 My bookings, cancel it.
 
@@ -100,7 +104,8 @@ npm run test:e2e   # Maestro: book → see in My bookings → cancel, on a runni
 ## Build
 
 ```bash
-npx eas-cli build --platform android --profile preview   # an APK to install directly
+npx eas-cli build --platform android --profile preview           # an APK, built in the EAS cloud
+npx eas-cli build --platform android --profile preview --local   # the same APK, built on this computer
 ```
 
 Build-time configuration (`EXPO_PUBLIC_*`) comes from EAS environment variables, not from the repository. An iOS build
