@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { dayParts } from '@/lib/dates';
+import { t } from '@/i18n';
 
 type Props = {
   days: string[];
@@ -20,7 +21,7 @@ export function DateStrip({ days, selected, onSelect, locale }: Props) {
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: Spacing.three }}
       accessibilityRole="tablist"
-      accessibilityLabel="Choose a date">
+      accessibilityLabel={t.time.chooseDate}>
       {days.map((day) => {
         const parts = dayParts(day, locale);
         const active = day === selected;

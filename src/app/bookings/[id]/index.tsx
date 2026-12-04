@@ -4,15 +4,14 @@ import { Alert, ScrollView, View } from 'react-native';
 import { useCancelBooking, useMyBooking, useSalon } from '@/api/queries';
 import { useAuth } from '@/auth/auth-provider';
 import { BookingSummary } from '@/components/booking-summary';
-import { ErrorState, LoadingState } from '@/components/state-views';
+import { ErrorState, LoadingState, OfflineBanner } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { statusLabel } from '@/lib/bookings';
 import { formatLongDate, formatTime } from '@/lib/dates';
 import { formatPrice } from '@/lib/format';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 export default function BookingScreen() {
   const { session } = useAuth();
@@ -41,12 +40,15 @@ function BookingDetails({ userId }: { userId: string }) {
   }
 
   const b = booking.data;
-  const when = `${formatLongDate(b.startsAt, salon.timeZone, appLocale)} at ${formatTime(b.startsAt, salon.timeZone, appLocale)}`;
+  const when = t.booking.when(
+    formatLongDate(b.startsAt, salon.timeZone, intlLocale),
+    formatTime(b.startsAt, salon.timeZone, intlLocale),
+  );
 
   const confirmCancel = () =>
-    Alert.alert('Cancel this booking?', `${b.serviceName}, ${when}.`, [
-      { text: 'Keep it', style: 'cancel' },
-      { text: 'Cancel booking', style: 'destructive', onPress: () => cancel.mutate(undefined) },
+    Alert.alert(t.booking.cancelTitle, t.booking.cancelMessage(b.serviceName, when), [
+      { text: t.booking.keep, style: 'cancel' },
+      { text: t.booking.cancel, style: 'destructive', onPress: () => cancel.mutate(undefined) },
     ]);
 
   return (
@@ -54,16 +56,17 @@ function BookingDetails({ userId }: { userId: string }) {
       testID="booking-screen"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: Spacing.three, gap: Spacing.four }}>
+      <OfflineBanner hasContent />
       <ThemedText type="smallBold" testID="booking-status">
-        {statusLabel[b.status]}
+        {t.bookings.status[b.status]}
       </ThemedText>
       <BookingSummary
         serviceName={b.serviceName}
         staffName={b.staffName}
         startsAt={b.startsAt}
-        price={formatPrice(b.priceCents, salon.currency, appLocale)}
+        price={formatPrice(b.priceCents, salon.currency, intlLocale)}
         timeZone={salon.timeZone}
-        locale={appLocale}
+        locale={intlLocale}
       />
 
       {cancel.error ? (
@@ -76,7 +79,7 @@ function BookingDetails({ userId }: { userId: string }) {
         {b.canReschedule && (
           <Button
             testID="reschedule"
-            title="Change time"
+            title={t.booking.changeTime}
             onPress={() =>
               router.push({ pathname: '/bookings/[id]/reschedule', params: { id: b.id } })
             }
@@ -86,15 +89,14 @@ function BookingDetails({ userId }: { userId: string }) {
           <Button
             testID="cancel-booking"
             variant="secondary"
-            title="Cancel booking"
+            title={t.booking.cancel}
             loading={cancel.isPending}
             onPress={confirmCancel}
           />
         )}
         {b.canCancel && !b.canReschedule && (
           <ThemedText type="small" themeColor="textSecondary">
-            This booking has been moved {salon.maxReschedules} times, the most allowed online. To
-            change it again, please contact the salon.
+            {t.booking.movedLimit(salon.maxReschedules)}
           </ThemedText>
         )}
       </View>

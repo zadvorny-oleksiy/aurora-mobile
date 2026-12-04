@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 
 import { useAuth, userFullName } from '@/auth/auth-provider';
 import { DemoNotice } from '@/components/demo-notice';
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getEnv } from '@/lib/env';
+import { t } from '@/i18n';
 
 /** Signed out: sign-in form. Signed in: the account and sign-out. */
 export default function ProfileScreen() {
@@ -26,10 +27,11 @@ export default function ProfileScreen() {
       automaticallyAdjustKeyboardInsets
       contentContainerStyle={{ padding: Spacing.three, gap: Spacing.four }}>
       {isLoading ? <LoadingState /> : session ? <Account /> : <SignInForm />}
+      <LanguageSetting />
       <View style={{ gap: Spacing.three }}>
         <Button
           variant="secondary"
-          title="Open the website"
+          title={t.profile.openWebsite}
           onPress={() => WebBrowser.openBrowserAsync(getEnv().apiUrl)}
         />
         <DemoNotice />
@@ -60,7 +62,7 @@ function Account() {
       <Button
         testID="sign-out"
         variant="secondary"
-        title="Sign out"
+        title={t.profile.signOut}
         loading={busy}
         onPress={async () => {
           setBusy(true);
@@ -83,7 +85,7 @@ function SignInForm() {
   const submit = async () => {
     if (busy) return;
     if (!email.trim() || !password) {
-      setError('Enter your email and password.');
+      setError(t.profile.enterEmailPassword);
       return;
     }
     setBusy(true);
@@ -99,13 +101,10 @@ function SignInForm() {
 
   return (
     <View style={{ gap: Spacing.three }}>
-      <ThemedText themeColor="textSecondary">
-        Sign in to see your bookings, move or cancel them, and get reminders. The same account works
-        on the website.
-      </ThemedText>
+      <ThemedText themeColor="textSecondary">{t.profile.intro}</ThemedText>
       <FormField
         testID="sign-in-email"
-        label="Email"
+        label={t.profile.email}
         value={email}
         onChangeText={setEmail}
         autoComplete="email"
@@ -116,7 +115,7 @@ function SignInForm() {
       />
       <FormField
         testID="sign-in-password"
-        label="Password"
+        label={t.profile.password}
         value={password}
         onChangeText={setPassword}
         autoComplete="current-password"
@@ -129,12 +128,30 @@ function SignInForm() {
           {error}
         </ThemedText>
       ) : null}
-      <Button testID="sign-in" title="Sign in" loading={busy} onPress={submit} />
+      <Button testID="sign-in" title={t.profile.signIn} loading={busy} onPress={submit} />
       <Button
         testID="go-sign-up"
         variant="secondary"
-        title="Create an account"
+        title={t.profile.createAccount}
         onPress={() => router.push('/profile/sign-up')}
+      />
+    </View>
+  );
+}
+
+/** The app follows the phone's language; on iOS and Android 13+ it can be set per app in Settings. */
+function LanguageSetting() {
+  return (
+    <View style={{ gap: Spacing.two }}>
+      <ThemedText type="smallBold" accessibilityRole="header">
+        {t.profile.language}
+      </ThemedText>
+      <ThemedText themeColor="textSecondary">{t.profile.languageHint}</ThemedText>
+      <Button
+        testID="change-language"
+        variant="secondary"
+        title={t.profile.changeLanguage}
+        onPress={() => Linking.openSettings()}
       />
     </View>
   );

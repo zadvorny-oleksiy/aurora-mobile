@@ -7,13 +7,13 @@ import { useMoveOptions, useMyBooking, useRescheduleBooking, useSalon } from '@/
 import type { Salon, Slot } from '@/api/schemas';
 import { useAuth } from '@/auth/auth-provider';
 import { DateStrip } from '@/components/date-strip';
-import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { EmptyState, ErrorState, LoadingState, OfflineBanner } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { TimeGrid } from '@/components/time-grid';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { dayParts, daysFrom, formatLongDate, formatTime, todayIn } from '@/lib/dates';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 export default function RescheduleScreen() {
   const { session } = useAuth();
@@ -44,13 +44,16 @@ function MovePicker({ userId, salon }: { userId: string; salon: Salon }) {
   const move = useRescheduleBooking(userId, id);
 
   const when = (instant: string) =>
-    `${formatLongDate(instant, salon.timeZone, appLocale)} at ${formatTime(instant, salon.timeZone, appLocale)}`;
+    t.booking.when(
+      formatLongDate(instant, salon.timeZone, intlLocale),
+      formatTime(instant, salon.timeZone, intlLocale),
+    );
 
   const choose = (slot: Slot) =>
-    Alert.alert('Move your booking?', `New time: ${when(slot.start)}.`, [
-      { text: 'Not now', style: 'cancel' },
+    Alert.alert(t.reschedule.confirmTitle, t.reschedule.confirmMessage(when(slot.start)), [
+      { text: t.reschedule.notNow, style: 'cancel' },
       {
-        text: 'Move',
+        text: t.reschedule.move,
         onPress: () => move.mutate({ startsAt: slot.start }, { onSuccess: () => router.back() }),
       },
     ]);
@@ -62,15 +65,16 @@ function MovePicker({ userId, salon }: { userId: string; salon: Salon }) {
       testID="reschedule-screen"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ paddingVertical: Spacing.three, gap: Spacing.three }}>
+      <OfflineBanner hasContent={options.data !== undefined} />
       {booking && (
         <ThemedText themeColor="textSecondary" style={{ paddingHorizontal: Spacing.three }}>
-          {booking.serviceName} with {booking.staffName}. Now: {when(booking.startsAt)}.
+          {t.reschedule.current(booking.serviceName, booking.staffName, when(booking.startsAt))}
         </ThemedText>
       )}
-      <DateStrip days={days} selected={day} onSelect={setDay} locale={appLocale} />
+      <DateStrip days={days} selected={day} onSelect={setDay} locale={intlLocale} />
       <View style={{ paddingHorizontal: Spacing.three, gap: Spacing.three }}>
         <ThemedText type="smallBold" accessibilityRole="header">
-          {dayParts(day, appLocale).long}
+          {dayParts(day, intlLocale).long}
         </ThemedText>
         {error ? (
           <ThemedText selectable style={{ color: theme.danger }} accessibilityLiveRegion="polite">
@@ -81,23 +85,23 @@ function MovePicker({ userId, salon }: { userId: string; salon: Salon }) {
           options.error ? (
             <ErrorState message={options.error.message} onRetry={() => options.refetch()} />
           ) : (
-            <LoadingState label="Loading free times" />
+            <LoadingState label={t.time.loading} />
           )
         ) : options.data.length === 0 ? (
           <EmptyState
-            title="No free times on this day"
-            message={day === days.at(-1) ? undefined : 'Try another day.'}
+            title={t.time.emptyTitle}
+            message={day === days.at(-1) ? undefined : t.time.tryAnotherDay}
             action={
               day === days.at(-1)
                 ? undefined
-                : { title: 'Next day', onPress: () => setDay(days[days.indexOf(day) + 1]) }
+                : { title: t.common.nextDay, onPress: () => setDay(days[days.indexOf(day) + 1]) }
             }
           />
         ) : (
           <TimeGrid
             slots={options.data}
             timeZone={salon.timeZone}
-            locale={appLocale}
+            locale={intlLocale}
             onSelect={choose}
           />
         )}

@@ -4,12 +4,12 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { useAvailability, useSalon } from '@/api/queries';
 import { DateStrip } from '@/components/date-strip';
-import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { EmptyState, ErrorState, LoadingState, OfflineBanner } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { TimeGrid } from '@/components/time-grid';
 import { Spacing } from '@/constants/theme';
 import { dayParts, daysFrom, todayIn } from '@/lib/dates';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 /** Step 3 of booking: a day, then a free time. Times are shown in the salon's time zone. */
 export default function ChooseTimeScreen() {
@@ -62,15 +62,16 @@ function TimePicker({
       refreshControl={
         <RefreshControl refreshing={slots.isRefetching} onRefresh={() => void slots.refetch()} />
       }>
-      <DateStrip days={days} selected={day} onSelect={setDay} locale={appLocale} />
+      <OfflineBanner hasContent={slots.data !== undefined} />
+      <DateStrip days={days} selected={day} onSelect={setDay} locale={intlLocale} />
 
       <View style={{ paddingHorizontal: Spacing.three, gap: Spacing.three }}>
         <ThemedText type="smallBold" accessibilityRole="header">
-          {dayParts(day, appLocale).long}
+          {dayParts(day, intlLocale).long}
         </ThemedText>
         {phoneZone !== timeZone && (
           <ThemedText type="small" themeColor="textSecondary">
-            Times are in the salon&apos;s time zone ({timeZone}).
+            {t.time.salonZone(timeZone)}
           </ThemedText>
         )}
 
@@ -78,23 +79,23 @@ function TimePicker({
           slots.error ? (
             <ErrorState message={slots.error.message} onRetry={() => slots.refetch()} />
           ) : (
-            <LoadingState label="Loading free times" />
+            <LoadingState label={t.time.loading} />
           )
         ) : slots.data.length === 0 ? (
           <EmptyState
-            title="No free times on this day"
-            message={day === days.at(-1) ? undefined : 'Try another day.'}
+            title={t.time.emptyTitle}
+            message={day === days.at(-1) ? undefined : t.time.tryAnotherDay}
             action={
               day === days.at(-1)
                 ? undefined
-                : { title: 'Next day', onPress: () => setDay(days[days.indexOf(day) + 1]) }
+                : { title: t.common.nextDay, onPress: () => setDay(days[days.indexOf(day) + 1]) }
             }
           />
         ) : (
           <TimeGrid
             slots={slots.data}
             timeZone={timeZone}
-            locale={appLocale}
+            locale={intlLocale}
             onSelect={(slot) =>
               router.push({
                 pathname: '/details',

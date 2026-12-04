@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { formatLongDate, formatTime } from '@/lib/dates';
+import { t } from '@/i18n';
 
 type Props = {
   serviceName: string;
@@ -24,11 +25,11 @@ export function BookingSummary({
   locale,
 }: Props) {
   const rows: [string, string][] = [
-    ['Service', serviceName],
-    ['Specialist', staffName],
-    ['Date', formatLongDate(startsAt, timeZone, locale)],
-    ['Time', formatTime(startsAt, timeZone, locale)],
-    ['Price', price],
+    [t.summary.service, serviceName],
+    [t.summary.specialist, staffName],
+    [t.summary.date, formatLongDate(startsAt, timeZone, locale)],
+    [t.summary.time, formatTime(startsAt, timeZone, locale)],
+    [t.summary.price, price],
   ];
   return (
     <ThemedView

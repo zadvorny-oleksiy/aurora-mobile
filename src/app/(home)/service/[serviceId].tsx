@@ -3,10 +3,11 @@ import { ScrollView, View } from 'react-native';
 
 import { useServices, useStaff } from '@/api/queries';
 import { ListRow } from '@/components/list-row';
-import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { EmptyState, ErrorState, LoadingState, OfflineBanner } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatDuration } from '@/lib/format';
+import { t } from '@/i18n';
 
 /** Step 2 of booking: a specialist, or "any" for the first one free. */
 export default function ChooseStaffScreen() {
@@ -23,11 +24,12 @@ export default function ChooseStaffScreen() {
       testID="staff-screen"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
+      <OfflineBanner hasContent={staff.data !== undefined} />
       {service && (
         <>
           <Stack.Screen options={{ title: service.name }} />
           <ThemedText themeColor="textSecondary">
-            {formatDuration(service.durationMin)}. Choose who you would like to see.
+            {t.staff.hint(formatDuration(service.durationMin, t.common.duration))}
           </ThemedText>
         </>
       )}
@@ -36,19 +38,19 @@ export default function ChooseStaffScreen() {
         staff.error ? (
           <ErrorState message={staff.error.message} onRetry={() => staff.refetch()} />
         ) : (
-          <LoadingState label="Loading specialists" />
+          <LoadingState label={t.staff.loading} />
         )
       ) : staff.data.length === 0 ? (
         <EmptyState
-          title="Nobody offers this service right now"
-          action={{ title: 'Back to services', onPress: () => router.back() }}
+          title={t.staff.emptyTitle}
+          action={{ title: t.staff.back, onPress: () => router.back() }}
         />
       ) : (
         <View style={{ gap: Spacing.two }}>
           <ListRow
             testID="staff-any"
-            title="Any specialist"
-            subtitle="The first free time with anyone"
+            title={t.staff.any}
+            subtitle={t.staff.anySubtitle}
             onPress={() => choose('any')}
           />
           {staff.data.map((member) => (

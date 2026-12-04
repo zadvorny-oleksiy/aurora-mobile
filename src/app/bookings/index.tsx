@@ -6,12 +6,12 @@ import { useMyBookings, useSalon } from '@/api/queries';
 import type { Booking } from '@/api/schemas';
 import { useAuth } from '@/auth/auth-provider';
 import { ListRow } from '@/components/list-row';
-import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { EmptyState, ErrorState, LoadingState, OfflineBanner } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { groupBookings, statusLabel } from '@/lib/bookings';
+import { groupBookings } from '@/lib/bookings';
 import { formatLongDate, formatTime } from '@/lib/dates';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 export default function BookingsScreen() {
   const router = useRouter();
@@ -20,13 +20,13 @@ export default function BookingsScreen() {
   const timeZone = useSalon().data?.timeZone;
 
   const content = () => {
-    if (authLoading) return <LoadingState />;
+    if (authLoading) return <LoadingState offlineAware={false} />;
     if (!session) {
       return (
         <EmptyState
-          title="Sign in to see your bookings"
-          message="Move or cancel them here and get reminders before each visit."
-          action={{ title: 'Sign in', onPress: () => router.navigate('/profile') }}
+          title={t.bookings.signInTitle}
+          message={t.bookings.signInMessage}
+          action={{ title: t.bookings.signIn, onPress: () => router.navigate('/profile') }}
         />
       );
     }
@@ -35,20 +35,20 @@ export default function BookingsScreen() {
         const expired = bookings.error instanceof ApiError && bookings.error.status === 401;
         return (
           <ErrorState
-            title={expired ? 'Please sign in again' : 'Could not load'}
+            title={expired ? t.bookings.signInAgain : t.common.couldNotLoad}
             message={bookings.error.message}
             onRetry={() => (expired ? router.navigate('/profile') : bookings.refetch())}
           />
         );
       }
-      return <LoadingState label="Loading your bookings" />;
+      return <LoadingState label={t.bookings.loading} />;
     }
     if (bookings.data.length === 0) {
       return (
         <EmptyState
-          title="No bookings yet"
-          message="Bookings you make while signed in appear here."
-          action={{ title: 'Book an appointment', onPress: () => router.navigate('/') }}
+          title={t.bookings.emptyTitle}
+          message={t.bookings.emptyMessage}
+          action={{ title: t.bookings.bookNow, onPress: () => router.navigate('/') }}
         />
       );
     }
@@ -59,8 +59,12 @@ export default function BookingsScreen() {
         key={b.id}
         testID={`booking-${b.id}`}
         title={b.serviceName}
-        subtitle={`${formatLongDate(b.startsAt, timeZone, appLocale)}, ${formatTime(b.startsAt, timeZone, appLocale)} · ${b.staffName}`}
-        detail={b.status === 'confirmed' ? undefined : statusLabel[b.status]}
+        subtitle={t.bookings.row(
+          formatLongDate(b.startsAt, timeZone, intlLocale),
+          formatTime(b.startsAt, timeZone, intlLocale),
+          b.staffName,
+        )}
+        detail={b.status === 'confirmed' ? undefined : t.bookings.status[b.status]}
         onPress={() => router.push({ pathname: '/bookings/[id]', params: { id: b.id } })}
       />
     );
@@ -68,17 +72,17 @@ export default function BookingsScreen() {
       <>
         {bookings.error && (
           <ThemedText type="small" themeColor="textSecondary">
-            Could not refresh. Showing saved bookings.
+            {t.bookings.refreshFailed}
           </ThemedText>
         )}
-        <Section title="Upcoming">
+        <Section title={t.bookings.upcoming}>
           {upcoming.length ? (
             upcoming.map(row)
           ) : (
-            <ThemedText themeColor="textSecondary">No upcoming bookings.</ThemedText>
+            <ThemedText themeColor="textSecondary">{t.bookings.noUpcoming}</ThemedText>
           )}
         </Section>
-        {past.length > 0 && <Section title="Past and cancelled">{past.map(row)}</Section>}
+        {past.length > 0 && <Section title={t.bookings.past}>{past.map(row)}</Section>}
       </>
     );
   };
@@ -96,6 +100,7 @@ export default function BookingsScreen() {
           />
         ) : undefined
       }>
+      <OfflineBanner hasContent={bookings.data !== undefined} />
       {content()}
     </ScrollView>
   );

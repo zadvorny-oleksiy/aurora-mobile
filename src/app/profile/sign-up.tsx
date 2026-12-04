@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 /** New account. Supabase Auth checks the rules; the email must be confirmed before signing in. */
 export default function SignUpScreen() {
@@ -25,11 +26,11 @@ export default function SignUpScreen() {
   const submit = async () => {
     if (busy) return;
     if (!fullName.trim() || !email.trim()) {
-      setError('Enter your name and email.');
+      setError(t.signUp.enterNameEmail);
       return;
     }
     if (password.length < 8) {
-      setError('The password needs at least 8 characters.');
+      setError(t.signUp.passwordShort);
       return;
     }
     setBusy(true);
@@ -49,9 +50,9 @@ export default function SignUpScreen() {
     return (
       <ScrollView contentInsetAdjustmentBehavior="automatic">
         <EmptyState
-          title="Check your inbox"
-          message={`We sent a confirmation link to ${sentTo}. Open it, then sign in here.`}
-          action={{ title: 'Back to sign in', onPress: () => router.back() }}
+          title={t.signUp.checkInboxTitle}
+          message={t.signUp.checkInboxMessage(sentTo)}
+          action={{ title: t.signUp.backToSignIn, onPress: () => router.back() }}
         />
       </ScrollView>
     );
@@ -66,7 +67,7 @@ export default function SignUpScreen() {
       contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
       <FormField
         testID="sign-up-name"
-        label="Full name"
+        label={t.signUp.fullName}
         value={fullName}
         onChangeText={setFullName}
         autoComplete="name"
@@ -75,7 +76,7 @@ export default function SignUpScreen() {
       />
       <FormField
         testID="sign-up-email"
-        label="Email"
+        label={t.signUp.email}
         value={email}
         onChangeText={setEmail}
         autoComplete="email"
@@ -86,7 +87,7 @@ export default function SignUpScreen() {
       />
       <FormField
         testID="sign-up-password"
-        label="Password"
+        label={t.signUp.password}
         value={password}
         onChangeText={setPassword}
         autoComplete="new-password"
@@ -94,14 +95,14 @@ export default function SignUpScreen() {
         secureTextEntry
       />
       <ThemedText type="small" themeColor="textSecondary">
-        At least 8 characters.
+        {t.signUp.passwordHint}
       </ThemedText>
       {error ? (
         <ThemedText selectable style={{ color: theme.danger }} accessibilityLiveRegion="polite">
           {error}
         </ThemedText>
       ) : null}
-      <Button testID="sign-up" title="Create account" loading={busy} onPress={submit} />
+      <Button testID="sign-up" title={t.signUp.submit} loading={busy} onPress={submit} />
     </ScrollView>
   );
 }

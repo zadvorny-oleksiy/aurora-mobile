@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { apiRequest } from '@/api/client';
 import { getAccessToken } from '@/auth/supabase';
+import { locale } from '@/i18n';
 
 /*
  * Push notifications: permission, the device's Expo push token, and registering it with the API.
@@ -42,7 +43,7 @@ async function sendToken(method: 'PUT' | 'DELETE', token: string) {
   if (!access) return;
   await apiRequest('/me/push-token', {
     method,
-    body: method === 'PUT' ? { token, platform: process.env.EXPO_OS, locale: 'en' } : { token },
+    body: method === 'PUT' ? { token, platform: process.env.EXPO_OS, locale } : { token },
     token: access,
     schema: registeredSchema,
   });

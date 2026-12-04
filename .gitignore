@@ -45,3 +45,7 @@ example
 # local-only planning and notes
 project-2-mobile-spec.md
 NOTES-UA.md
+# @generated expo skills start
+.agents/skills/expo-sqlite
+.claude/skills/expo-sqlite
+# @generated expo skills end

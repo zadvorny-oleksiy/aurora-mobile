@@ -8,6 +8,8 @@ import {
   todayIn,
 } from '@/lib/dates';
 import { formatDuration, formatPrice } from '@/lib/format';
+import { en } from '@/i18n/en';
+import { uk } from '@/i18n/uk';
 
 const KYIV = 'Europe/Kyiv';
 
@@ -39,11 +41,13 @@ describe('salon days', () => {
 describe('format', () => {
   it('prices come in minor units', () => {
     expect(formatPrice(4500, 'EUR', 'en-GB')).toBe('€45.00');
+    expect(formatPrice(4500, 'EUR', 'uk-UA').replace(/\s/g, ' ')).toBe('45,00 €');
   });
 
   it('durations read naturally', () => {
-    expect(formatDuration(30)).toBe('30 min');
-    expect(formatDuration(60)).toBe('1 h');
-    expect(formatDuration(90)).toBe('1 h 30 min');
+    expect(formatDuration(30, en.common.duration)).toBe('30 min');
+    expect(formatDuration(60, en.common.duration)).toBe('1 h');
+    expect(formatDuration(90, en.common.duration)).toBe('1 h 30 min');
+    expect(formatDuration(90, uk.common.duration)).toBe('1 год 30 хв');
   });
 });

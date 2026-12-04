@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import { apiErrorSchema } from '@/api/schemas';
+import { locale, t } from '@/i18n';
 import { getEnv } from '@/lib/env';
 
 /**
@@ -38,7 +39,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T>): P
   const fetchImpl = options.fetchImpl ?? fetch;
   const baseUrl = options.baseUrl ?? getEnv().apiUrl;
 
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  // The API answers in this language (service names, error messages).
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': locale };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -52,7 +54,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T>): P
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new ApiError('No connection. Check your internet and try again.', 'network', 0);
+    throw new ApiError(t.errors.network, 'network', 0);
   }
 
   const json: unknown = await response.json().catch(() => null);
@@ -63,16 +65,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T>): P
       const { code, message, fields } = parsed.data.error;
       throw new ApiError(message, code, response.status, fields);
     }
-    throw new ApiError('Something went wrong. Please try again.', 'internal', response.status);
+    throw new ApiError(t.errors.generic, 'internal', response.status);
   }
 
   const parsed = schema.safeParse(json);
   if (!parsed.success) {
-    throw new ApiError(
-      'The server sent an unexpected answer. Please update the app.',
-      'invalid_response',
-      response.status,
-    );
+    throw new ApiError(t.errors.updateApp, 'invalid_response', response.status);
   }
   return parsed.data;
 }

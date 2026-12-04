@@ -28,6 +28,7 @@ describe('apiRequest', () => {
       method: 'POST',
       headers: {
         Accept: 'application/json',
+        'Accept-Language': 'en',
         'Content-Type': 'application/json',
         Authorization: 'Bearer t0k',
       },

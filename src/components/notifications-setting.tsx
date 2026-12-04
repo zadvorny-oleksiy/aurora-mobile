@@ -5,13 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { enablePush, getPushPermission, type PushPermission } from '@/notifications/push';
-
-const texts: Record<PushPermission, string> = {
-  granted: 'Reminders are on for this phone: the day before each visit, and if the salon cancels.',
-  undetermined: 'Get a reminder the day before each visit, and a message if the salon cancels.',
-  denied: 'Notifications are turned off for this app in your phone settings.',
-  unsupported: 'Notifications need a real phone; simulators cannot receive them.',
-};
+import { t } from '@/i18n';
 
 /** The "Reminders" part of the profile: current state and the one action that fits it. */
 export function NotificationsSetting() {
@@ -37,9 +31,9 @@ export function NotificationsSetting() {
   return (
     <View style={{ gap: Spacing.two }} testID="notifications-setting">
       <ThemedText type="smallBold" accessibilityRole="header">
-        Reminders
+        {t.reminders.title}
       </ThemedText>
-      <ThemedText themeColor="textSecondary">{texts[permission]}</ThemedText>
+      <ThemedText themeColor="textSecondary">{t.reminders[permission]}</ThemedText>
       {error ? (
         <ThemedText type="small" themeColor="textSecondary" selectable>
           {error}
@@ -48,7 +42,7 @@ export function NotificationsSetting() {
       {permission === 'undetermined' && (
         <Button
           testID="enable-reminders"
-          title="Turn on reminders"
+          title={t.reminders.turnOn}
           loading={busy}
           onPress={async () => {
             setBusy(true);
@@ -56,7 +50,7 @@ export function NotificationsSetting() {
             try {
               setPermission(await enablePush());
             } catch {
-              setError('Could not turn on reminders. Please try again.');
+              setError(t.reminders.failed);
             } finally {
               setBusy(false);
             }
@@ -66,7 +60,7 @@ export function NotificationsSetting() {
       {(permission === 'denied' || permission === 'granted') && (
         <Button
           variant="secondary"
-          title="Notification settings"
+          title={t.reminders.settings}
           onPress={() => void Linking.openSettings()}
         />
       )}

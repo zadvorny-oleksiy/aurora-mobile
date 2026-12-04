@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPrice } from '@/lib/format';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 /**
  * Step 4 of booking: contact details and confirm. The server validates everything and rechecks
@@ -32,7 +32,7 @@ export default function DetailsScreen() {
   const service = useServices().data?.find((s) => s.id === serviceId);
   const staff = useStaff(serviceId).data;
   const staffName =
-    staffId === 'any' ? 'Any specialist' : (staff?.find((m) => m.id === staffId)?.name ?? '…');
+    staffId === 'any' ? t.staff.any : (staff?.find((m) => m.id === staffId)?.name ?? '…');
   const booking = useCreateBooking();
   const { session } = useAuth();
 
@@ -78,16 +78,16 @@ export default function DetailsScreen() {
           serviceName={service.name}
           staffName={staffName}
           startsAt={startsAt}
-          price={formatPrice(service.priceCents, salon.currency, appLocale)}
+          price={formatPrice(service.priceCents, salon.currency, intlLocale)}
           timeZone={salon.timeZone}
-          locale={appLocale}
+          locale={intlLocale}
         />
       )}
 
       <View style={{ gap: Spacing.three }}>
         <FormField
           testID="field-name"
-          label="Full name"
+          label={t.details.fullName}
           value={name}
           onChangeText={setName}
           autoComplete="name"
@@ -98,7 +98,7 @@ export default function DetailsScreen() {
         />
         <FormField
           testID="field-email"
-          label="Email"
+          label={t.details.email}
           value={email}
           onChangeText={setEmail}
           autoComplete="email"
@@ -111,7 +111,7 @@ export default function DetailsScreen() {
         />
         <FormField
           testID="field-phone"
-          label="Phone"
+          label={t.details.phone}
           value={phone}
           onChangeText={setPhone}
           autoComplete="tel"
@@ -120,14 +120,12 @@ export default function DetailsScreen() {
           errors={fields.customerPhone}
         />
         <ThemedText type="small" themeColor="textSecondary">
-          {session
-            ? 'The booking will appear in My bookings. The confirmation is also sent to this email.'
-            : 'The confirmation and a link to change or cancel the booking are sent to this email. Sign in to also see your bookings in the app.'}
+          {session ? t.details.noteSignedIn : t.details.noteGuest}
         </ThemedText>
       </View>
 
       {slotTaken ? (
-        <ErrorState title="This time was just taken" message={error.message} onRetry={undefined} />
+        <ErrorState title={t.details.slotTakenTitle} message={error.message} onRetry={undefined} />
       ) : error && !error.fields ? (
         <ThemedText selectable style={{ color: theme.danger }} accessibilityLiveRegion="polite">
           {error.message}
@@ -135,11 +133,15 @@ export default function DetailsScreen() {
       ) : null}
 
       {slotTaken ? (
-        <Button title="Choose another time" onPress={() => router.back()} testID="choose-another" />
+        <Button
+          title={t.details.chooseAnother}
+          onPress={() => router.back()}
+          testID="choose-another"
+        />
       ) : (
         <Button
           testID="confirm-booking"
-          title="Confirm booking"
+          title={t.details.confirm}
           onPress={submit}
           loading={booking.isPending}
         />

@@ -4,11 +4,11 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSalon, useServices } from '@/api/queries';
 import { DemoNotice } from '@/components/demo-notice';
 import { ListRow } from '@/components/list-row';
-import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { EmptyState, ErrorState, LoadingState, OfflineBanner } from '@/components/state-views';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatDuration, formatPrice } from '@/lib/format';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 /** Step 1 of booking: the salon's services. */
 export default function HomeScreen() {
@@ -31,26 +31,22 @@ export default function HomeScreen() {
           }}
         />
       }>
+      <OfflineBanner hasContent={services.data !== undefined} />
       <DemoNotice />
-      <ThemedText themeColor="textSecondary">
-        Hair, nails and skin care in the heart of the city. Choose a service to see free times.
-      </ThemedText>
+      <ThemedText themeColor="textSecondary">{t.home.intro}</ThemedText>
 
       <ThemedText type="smallBold" accessibilityRole="header">
-        Services
+        {t.home.services}
       </ThemedText>
 
       {services.data === undefined ? (
         services.error ? (
           <ErrorState message={services.error.message} onRetry={() => services.refetch()} />
         ) : (
-          <LoadingState label="Loading services" />
+          <LoadingState label={t.home.loading} />
         )
       ) : services.data.length === 0 ? (
-        <EmptyState
-          title="No services right now"
-          message="The salon is not taking online bookings at the moment."
-        />
+        <EmptyState title={t.home.emptyTitle} message={t.home.emptyMessage} />
       ) : (
         <View style={{ gap: Spacing.two }}>
           {services.data.map((service) => (
@@ -58,11 +54,14 @@ export default function HomeScreen() {
               key={service.id}
               testID={`service-${service.id}`}
               title={service.name}
-              subtitle={[formatDuration(service.durationMin), service.description]
+              subtitle={[
+                formatDuration(service.durationMin, t.common.duration),
+                service.description,
+              ]
                 .filter(Boolean)
                 .join(' · ')}
-              detail={formatPrice(service.priceCents, currency, appLocale)}
-              accessibilityHint="Choose a specialist for this service"
+              detail={formatPrice(service.priceCents, currency, intlLocale)}
+              accessibilityHint={t.home.serviceHint}
               onPress={() =>
                 router.push({
                   pathname: '/service/[serviceId]',

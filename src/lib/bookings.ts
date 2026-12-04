@@ -14,10 +14,3 @@ export function groupBookings(bookings: Booking[]) {
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
   return { upcoming, past };
 }
-
-export const statusLabel: Record<Booking['status'], string> = {
-  confirmed: 'Confirmed',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  no_show: 'Missed',
-};

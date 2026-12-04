@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPrice } from '@/lib/format';
-import { appLocale } from '@/lib/locale';
+import { intlLocale, t } from '@/i18n';
 
 /** Step 5: done. The booking comes from the cache filled by the booking request. */
 export default function ConfirmedScreen() {
@@ -32,10 +32,10 @@ export default function ConfirmedScreen() {
           <SymbolView name="checkmark.circle.fill" size={56} tintColor={theme.accent} />
         )}
         <ThemedText type="subtitle" accessibilityRole="header" style={{ textAlign: 'center' }}>
-          You&apos;re booked
+          {t.confirmed.heading}
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          We&apos;ve emailed the details and a link to change or cancel the booking.
+          {t.confirmed.text}
         </ThemedText>
       </View>
 
@@ -44,13 +44,13 @@ export default function ConfirmedScreen() {
           serviceName={booking.serviceName}
           staffName={booking.staffName}
           startsAt={booking.startsAt}
-          price={formatPrice(booking.priceCents, salon.currency, appLocale)}
+          price={formatPrice(booking.priceCents, salon.currency, intlLocale)}
           timeZone={salon.timeZone}
-          locale={appLocale}
+          locale={intlLocale}
         />
       )}
 
-      <Button testID="done" title="Done" onPress={() => router.dismissAll()} />
+      <Button testID="done" title={t.common.done} onPress={() => router.dismissAll()} />
     </ScrollView>
   );
 }

@@ -4,6 +4,7 @@ import type { Slot } from '@/api/schemas';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTime } from '@/lib/dates';
+import { t } from '@/i18n';
 
 type Props = {
   slots: Slot[];
@@ -26,7 +27,7 @@ export function TimeGrid({ slots, timeZone, locale, onSelect }: Props) {
             onPress={() => onSelect(slot)}
             accessibilityRole="button"
             accessibilityLabel={label}
-            accessibilityHint="Continue with this time"
+            accessibilityHint={t.time.timeHint}
             style={({ pressed }) => ({
               minWidth: 76,
               minHeight: 44,
