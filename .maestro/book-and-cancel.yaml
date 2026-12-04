@@ -4,12 +4,14 @@
 appId: host.exp.Exponent
 env:
   APP_URL: exp://127.0.0.1:8083
+  # Opens the app without Expo Go's onboarding, dev menu and floating Tools button.
+  LAUNCH_FLAGS: __expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
   EMAIL: mobile-demo@aurora.test
   PASSWORD: mobile-demo-pass
   PHONE: '+380441234567'
 ---
 - launchApp
-- openLink: ${APP_URL}
+- openLink: ${APP_URL}?${LAUNCH_FLAGS}
 - extendedWaitUntil:
     visible:
       id: home-screen
@@ -34,9 +36,22 @@ env:
       - inputText: ${PASSWORD}
       - tapOn:
           id: sign-in
+      # iOS offers to save the password a moment after a sign-in (Android does not). The dialog is
+      # drawn by the system, outside the app's view tree, so its "Not Now" button is tapped by
+      # position, and only while the dialog covers the screen.
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - runFlow:
+          when:
+            notVisible:
+              id: sign-out
+            platform: iOS
+          commands:
+            - tapOn:
+                point: 31%,63%
 - extendedWaitUntil:
     visible:
-      id: account-email
+      id: sign-out
     timeout: 15000
 
 # Book: Brow shaping → any specialist → the first free time.
